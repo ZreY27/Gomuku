@@ -1,0 +1,165 @@
+@startuml
+
+package "board" {
+    class Coordonnees {
+        - int colonne
+        - int ligne
+        + Coordonnees(int colonne, int ligne)
+    }
+
+    class Plateau {
+        - Map<Coordonnees, Character> pions
+        - IJoueur black;
+        - IJoueur white;
+        - IJoueur dernierJoueur;
+        - Coordonnees derniereCoord;
+        - int taille
+        + Plateau(IJoueur black, IJoueur white)
+        + void boardsize(int size)
+        + int getTaille()
+        + void clear_board()
+        + boolean play(String couleur, String position)
+        + Coordonnees verifPlay(String position)
+        + void setPions(Coordonnees c, Character p)
+        + void supprimerPion(Coordonnees c)
+        + int evaluate(String couleur)
+        + String genmove(String couleur)
+        + String showboard()
+        + boolean victoire()
+        + int comptePions(Coordonnees derniere, int dx, int dy, char symbole)
+        + HashMap<(Coordonnees, Character> getPions()
+        + boolean plateauPlein()
+        + void quit()
+
+    }
+}
+
+package "factory" {
+    class JoueurFactory {
+        + static IJoueur creerJoueur(String typeJoueur, String couleur, int profondeur)
+    }
+
+    class PlateauFactory {
+        + static IPlateau creerPlateau(String typePlateau, IJoueur black, IJoueur white)
+    }
+}
+
+package "ihm" {
+    class Main {
+        + main(String[] args)
+    }
+
+    class Partie {
+        - IPlateau plateau
+        - IJoueur blackPlayer
+        - IJoueur whitePlayer
+        + Partie()
+        + void demarrer()
+        + void configurerJoueurs()
+        + String choisirCouleur(Scanner sc)
+        + Joueur creerIA(String couleur, Scanner sc)
+        + void jouerPartie()
+        + void afficherAide()
+    }
+}
+
+package "stable" {
+    interface IJoueur {
+            + String genmove(IPlateau plateau)
+            + void play(Coordonnees c, IPlateau p)
+            + char getSymbole();
+    }
+
+    interface IPlateau {
+            + void boardsize(int n)
+            + void clear_board()
+            + boolean play(String couleur, String position)
+            + String genmove(String couleur)
+            + String showboard()
+            + void setPions(Coordonnees pions, Character symbole)
+            + Coordonnees verifPlay(String move)
+            + boolean victoire()
+            + int getTaille()
+            + HashMap<Coordonnees, Character> getPions()
+            + void supprimerPion(Coordonnees c)
+            + int evaluate(String couleur)
+            + boolean plateauPlein()
+    }
+
+    abstract class Joueur {
+                - char symbole
+                + Joueur(String couleur)
+                + void play(Coordonnees c, IPlateau p)
+                + String genmove(IPlateau p)
+                + char getSymbole()
+    }
+}
+
+package "tests" {
+
+    class MoteurIntelligentTest {
+        - IPlateau plateau
+        + void test()
+    }
+
+    class PlateauTest {
+        - IPlateau plateau
+        + void setUp()
+        + void testBoardsize()
+        + void testPlayValidMove()
+        + void testPlayInvalidMove()
+        + void testClearBoard()
+    }
+}
+
+package "typeJoueur" {
+
+    class Humain {
+        + Humain(String couleur)
+    }
+
+    class MoteurIntelligent {
+        - int profondeur
+        + MoteurIntelligent(String couleur, int profondeur)
+        + String genmove(IPlateau plateau)
+        + String genererCoupAleatoire(IPlateau plateau)
+        + int minimax(IPlateau plateau, int depth, int alpha, int beta, boolean maximizingPlayer)
+        + int evaluateBoard(IPlateau plateau)
+        + Set<Coordonnees> getCoupsPossibles(IPlateau plateau)
+        + boolean estDansLimites(Coordonnees coord, int taille)
+        + char adversaireSymbole(char joueurSymbole)
+        + int compterAlignements(IPlateau plateau, Coordonnees c, char symbole)
+        + int compterPionsDirection(IPlateau plateau, Coordonnees c, int dx, int dy, char symbole)
+    }
+
+    class MoteurRandom {
+        + MoteurRandom(String couleur)
+        + String genmove(IPlateau plateau)
+        + String playRandomMove(IPlateau plateau)
+    }
+}
+
+Plateau ..|> IPlateau
+Plateau ..> IJoueur
+Plateau --> Coordonnees
+
+JoueurFactory ..> MoteurIntelligent
+JoueurFactory ..> MoteurRandom
+JoueurFactory ..> Humain
+
+PlateauFactory ..> Plateau
+
+Main ..> Partie
+
+Partie ..> IJoueur
+Partie ..> IPlateau
+Partie --> JoueurFactory
+Partie --> PlateauFactory
+
+Joueur ..|> IJoueur
+
+Humain --|> Joueur
+MoteurIntelligent --|> Joueur
+MoteurRandom --|> Joueur
+
+@enduml
